@@ -190,6 +190,14 @@ input[type=date].inp{min-height:48px}
 .toast{position:fixed;left:50%;bottom:calc(var(--sb) + 96px);transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:22px;font-size:15px;font-weight:600;opacity:0;transition:.25s;z-index:50;pointer-events:none;white-space:nowrap}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 @media (prefers-reduced-motion:reduce){.sheet,.toast,.viewer{transition:none}}
+.bk{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;margin:4px 0 16px;padding:14px;border-radius:18px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow);animation:rise .4s both}
+.bk-ic{width:40px;height:40px;border-radius:12px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;flex:none}
+.bk p{margin:0;flex:1;min-width:190px;font-size:14px;line-height:1.35}
+.bk p b{font-weight:700}
+.bk-act{display:flex;gap:6px;margin-left:auto}
+.bk-act button{height:36px;padding:0 14px;border-radius:18px;font-weight:650;font-size:14px;color:var(--muted)}
+.bk-act .bk-go{background:var(--accent);color:var(--accent-ink)}
+@media (min-width:820px){.bk{max-width:720px}}
 .scrim{position:fixed;inset:0;z-index:19;background:rgba(0,0,0,.38);opacity:0;pointer-events:none;transition:opacity .25s}
 .ptile.drop{outline:2.5px solid var(--accent);outline-offset:2px}
 .photos.dragover .ptile.add{background:var(--accent);color:var(--accent-ink)}
@@ -237,6 +245,11 @@ input[type=date].inp{min-height:48px}
 </header>
 
 <main>
+  <div class="bk hidden" id="bk">
+    <div class="bk-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 9.5a4 4 0 0 1-.5 8.5H7z"/><path d="M12 11v5m-2.2-2.2L12 16l2.2-2.2"/></svg></div>
+    <p id="bkText"></p>
+    <div class="bk-act"><button id="bkLater">Più tardi</button><button class="bk-go" id="bkGo">Fai backup</button></div>
+  </div>
   <div class="install hidden" id="install">
     <p><b>Installa l'app:</b> tocca <b>Condividi</b> <span aria-hidden="true">⎋</span> in Safari e poi <b>“Aggiungi alla schermata Home”</b>. Così si apre a tutto schermo e i dati restano al sicuro.</p>
     <button id="installX" aria-label="Chiudi">×</button>
@@ -324,6 +337,7 @@ input[type=date].inp{min-height:48px}
     <div class="group">
       <div class="it"><span>Oggetti salvati</span><span id="sCount">0</span></div>
       <div class="it"><span>Spazio usato</span><span id="sSize">—</span></div>
+      <div class="it"><span>Ultimo backup</span><span id="sBackup">mai</span></div>
     </div>
     <div class="group">
       <button class="it acc" id="exportBtn"><span>Esporta backup</span><span>.json</span></button>
@@ -437,6 +451,7 @@ function render(){
   if(!items.length){e.innerHTML='<div class="art"><svg width="84" height="84" viewBox="80 90 360 330"><polyline points="137,380 137,140 256,292 327,192 350,376 444,276" fill="none" stroke="#fff" stroke-width="50" stroke-miterlimit="4"/><circle cx="444" cy="276" r="25" fill="#fff"/></svg></div><div class="big">Ancora niente qui</div>Tocca <b>Aggiungi</b>, fai una foto all\'oggetto e scrivi dove lo metti.<br>Lo ritroverai in un attimo.';e.classList.remove('hidden')}
   else if(!list.length){e.innerHTML='<div class="big">Nessun risultato</div>Prova con un\'altra parola: cerco in nome, posto, note e prestiti.';e.classList.remove('hidden')}
   else e.classList.add('hidden');
+  if(typeof checkBackup==='function')checkBackup();
 }
 
 /* ---------- navigation ---------- */
@@ -579,7 +594,7 @@ $('#save').onclick=async()=>{
     const i=items.findIndex(x=>x.id===rec.id);if(i>=0)items[i]=rec;else items.push(rec);
     close($('#editor'));render();
     if(current&&current.id===rec.id){current=rec;renderDetail()}
-    toast(draft.id?'Aggiornato':'Salvato');
+    toast(draft.id?'Aggiornato':'Salvato');markChange();
   }catch(err){toast('Errore nel salvataggio: spazio pieno?')}
   finally{$('#save').disabled=false;draft=null}
 };
@@ -615,11 +630,11 @@ $('#detailBody').addEventListener('click',async e=>{
   if(e.target.closest('#moved'))return openEditor(current,true);
   if(e.target.closest('#returned')){
     current={...current,loanTo:'',loanDate:'',updated:Date.now()};await putItem(current);
-    items[items.findIndex(x=>x.id===current.id)]=current;renderDetail();render();toast('Bentornato a casa!');return;
+    items[items.findIndex(x=>x.id===current.id)]=current;renderDetail();render();toast('Bentornato a casa!');markChange();return;
   }
   if(e.target.closest('#remove')){
     if(!confirm(`Eliminare “${current.name||'questo oggetto'}”? Non si può annullare.`))return;
-    await delItem(current.id);items=items.filter(x=>x.id!==current.id);current=null;close($('#detail'));render();toast('Eliminato');
+    await delItem(current.id);items=items.filter(x=>x.id!==current.id);current=null;close($('#detail'));render();toast('Eliminato');markChange();
   }
 });
 $('#viewer').onclick=()=>$('#viewer').classList.remove('open');
@@ -641,22 +656,61 @@ async function openSettings(){
   $('#sCount').textContent=items.length;
   let bytes=0;items.forEach(it=>{[...it.obj,...it.loc].forEach(p=>bytes+=p.full.size+p.thumb.size);(it.voice||[]).forEach(v=>bytes+=v.blob.size)});
   $('#sSize').textContent=bytes>1e6?(bytes/1e6).toFixed(1)+' MB':Math.round(bytes/1e3)+' KB';
+  const lb=+LS.get('lastBackup')||0;$('#sBackup').textContent=lb?ago(isoOf(lb)):'mai';
   open('#settings');
 }
 $('#openSettings').onclick=openSettings;
 const toDataURL=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(r.error);r.readAsDataURL(b)});
-$('#exportBtn').onclick=async()=>{
-  if(!items.length)return toast('Niente da esportare');
-  toast('Preparo il backup…');
+/* ---------- backup + reminder ---------- */
+const LS={get:k=>localStorage.getItem('memora-'+k),set:(k,v)=>localStorage.setItem('memora-'+k,String(v))};
+const isoOf=ts=>{const d=new Date(ts);return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+let pendingBackup=null,buildingBackup=false;
+function markChange(){LS.set('changes',(+LS.get('changes')||0)+1);checkBackup()}
+function markBackup(){LS.set('lastBackup',Date.now());LS.set('changes',0);LS.set('snooze',0);checkBackup()}
+function checkBackup(){
+  const ch=+LS.get('changes')||0,last=+LS.get('lastBackup')||0,snooze=+LS.get('snooze')||0;
+  const days=(Date.now()-last)/864e5;
+  const due=items.length>0&&Date.now()>snooze&&((!last&&items.length>=3)||ch>=5||(ch>=1&&days>=7));
+  const bk=$('#bk');
+  if(pendingBackup){
+    $('#bkText').innerHTML='<b>Il backup è pronto.</b> Tocca “Salva backup” e scegli <b>Salva in File</b> → iCloud Drive.';
+    $('#bkGo').textContent='Salva backup';$('#bkLater').classList.add('hidden');bk.classList.remove('hidden');return;
+  }
+  $('#bkGo').textContent='Fai backup';$('#bkLater').classList.remove('hidden');
+  if(!due){bk.classList.add('hidden');return}
+  const n=items.length;
+  $('#bkText').innerHTML=last
+    ?`<b>${ch} ${ch===1?'modifica':'modifiche'}</b> dall'ultimo backup (${ago(isoOf(last))}). Salvalo su iCloud Drive per non perdere nulla.`
+    :`<b>${n} ${n===1?'oggetto':'oggetti'}</b> solo su questo dispositivo. Fai un backup su iCloud Drive per non perdere nulla.`;
+  bk.classList.remove('hidden');
+}
+async function buildBackup(){
   const out=[];
   for(const it of items)out.push({...it,obj:await Promise.all(it.obj.map(p=>toDataURL(p.full))),loc:await Promise.all(it.loc.map(p=>toDataURL(p.full))),voice:await Promise.all((it.voice||[]).map(async v=>({d:await toDataURL(v.blob),dur:v.dur,at:v.at})))});
   const name=`memora-backup-${today()}.json`;
-  const file=new File([JSON.stringify({app:'dove',v:1,exported:new Date().toISOString(),items:out})],name,{type:'application/json'});
+  return new File([JSON.stringify({app:'dove',v:1,exported:new Date().toISOString(),items:out})],name,{type:'application/json'});
+}
+async function shareBackup(file){
   if(navigator.canShare&&navigator.canShare({files:[file]})){
-    try{await navigator.share({files:[file]});return}catch(e){if(e.name==='AbortError')return}
+    try{await navigator.share({files:[file]});pendingBackup=null;markBackup();toast('Backup salvato');return}
+    catch(e){
+      if(e.name==='AbortError'){pendingBackup=null;checkBackup();return}
+      if(e.name==='NotAllowedError'){pendingBackup=file;checkBackup();close($('#settings'));toast('Backup pronto: tocca “Salva backup”');return}
+    }
   }
-  const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();a.remove();
-};
+  const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;document.body.appendChild(a);a.click();a.remove();
+  pendingBackup=null;markBackup();toast('Backup scaricato');
+}
+async function exportBackup(){
+  if(pendingBackup)return shareBackup(pendingBackup);
+  if(!items.length)return toast('Niente da esportare');
+  if(buildingBackup)return;
+  buildingBackup=true;toast('Preparo il backup…');
+  try{await shareBackup(await buildBackup())}catch(e){toast('Errore nel backup')}finally{buildingBackup=false}
+}
+$('#exportBtn').onclick=exportBackup;
+$('#bkGo').onclick=exportBackup;
+$('#bkLater').onclick=()=>{LS.set('snooze',Date.now()+3*864e5);checkBackup()};
 $('#importBtn').onclick=()=>{$('#jsonPick').value='';$('#jsonPick').click()};
 $('#jsonPick').onchange=async e=>{
   const f=e.target.files[0];if(!f)return;
