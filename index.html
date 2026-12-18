@@ -198,6 +198,49 @@ input[type=date].inp{min-height:48px}
 .bk-act button{height:36px;padding:0 14px;border-radius:18px;font-weight:650;font-size:14px;color:var(--muted)}
 .bk-act .bk-go{background:var(--accent);color:var(--accent-ink)}
 @media (min-width:820px){.bk{max-width:720px}}
+.hbtns{display:flex;gap:2px;align-items:center}
+#scanBtn{color:var(--ink)}
+.placebar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:2px 0 14px;padding:12px 12px 12px 16px;border-radius:18px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow)}
+.placebar .pt{flex:1;min-width:170px}
+.placebar small{display:block;font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.placebar b{font-size:17px;font-weight:700;line-height:1.25}
+.placebar .n{color:var(--muted);font-size:14px;white-space:nowrap}
+.placebar .pa{display:flex;gap:6px;margin-left:auto}
+.placebar .pa button{height:36px;padding:0 13px;border-radius:18px;font-weight:650;font-size:14px;border:1px solid var(--line);display:flex;align-items:center;gap:6px;white-space:nowrap}
+.placebar .pa .go{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.pchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.pchips:empty{display:none}
+.pchips button{height:32px;padding:0 12px;border-radius:16px;background:var(--surface);border:1px solid var(--line);font-size:14px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pchips button.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.scanner{position:fixed;inset:0;z-index:45;background:#000;display:none}
+.scanner.open{display:block}
+.scanner video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.sframe{position:absolute;left:50%;top:44%;width:min(68vw,300px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:28px;box-shadow:0 0 0 100vmax rgba(0,0,0,.5);border:3px solid rgba(255,255,255,.9)}
+.shint{position:absolute;left:0;right:0;bottom:calc(var(--sb) + 56px);text-align:center;color:#fff;font-weight:600;font-size:16px;margin:0;padding:0 30px}
+.sclose{position:absolute;top:calc(var(--st) + 12px);right:14px;width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.2);color:#fff;font-size:24px;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.ladd{display:flex;gap:8px;margin-bottom:16px}.ladd .inp{flex:1;min-width:0}.ladd .btn{height:auto;padding:0 16px}
+.lgrid{display:grid;grid-template-columns:1fr;gap:10px}
+@media (min-width:600px){.lgrid{grid-template-columns:1fr 1fr}}
+.lcard{display:flex;align-items:center;gap:14px;background:#fff;color:#111;border:1px solid #ddd;border-radius:16px;padding:12px;text-align:left;width:100%;position:relative}
+.lcard .q{width:96px;height:96px;flex:none}.lcard .q svg{width:100%;height:100%;display:block}
+.lcard .lt{flex:1;min-width:0}
+.lcard .lt .wordmark{height:12px;color:#111;margin-bottom:8px}
+.lcard .lt b{display:block;font-size:17px;line-height:1.2;word-break:break-word}
+.lcard .lt span{display:block;font-size:11px;color:#666;margin-top:6px}
+.lcard .ck{position:absolute;top:8px;right:8px;width:24px;height:24px;border-radius:50%;border:2px solid #bbb;display:grid;place-items:center;font-size:13px;font-weight:800;color:#fff}
+.lcard.on .ck{background:#111;border-color:#111}
+.lcard.off{opacity:.45}
+@media print{
+  html,body{background:#fff!important;color:#000!important}
+  body>*:not(#labels){display:none!important}
+  #labels{position:static!important;transform:none!important;visibility:visible!important;overflow:visible!important;background:#fff!important;width:auto!important;box-shadow:none!important;border:0!important}
+  #labels .bar,#labels .lhint,#labels .ladd,.lcard .ck,.lcard.off{display:none!important}
+  #labels .body{padding:0!important}
+  .lgrid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:.4cm!important}
+  .lcard{break-inside:avoid;border:1px dashed #888!important;border-radius:.3cm!important;padding:.35cm!important}
+  .lcard .q{width:3cm!important;height:3cm!important}
+}
+@page{margin:1cm}
 .scrim{position:fixed;inset:0;z-index:19;background:rgba(0,0,0,.38);opacity:0;pointer-events:none;transition:opacity .25s}
 .ptile.drop{outline:2.5px solid var(--accent);outline-offset:2px}
 .photos.dragover .ptile.add{background:var(--accent);color:var(--accent-ink)}
@@ -218,6 +261,7 @@ input[type=date].inp{min-height:48px}
   .sheet{left:auto;width:500px;border-left:1px solid var(--line);box-shadow:-20px 0 60px rgba(0,0,0,.18)}
   .sheet.open{transform:translateX(0)}
   #editor{width:540px}
+  #labels{width:680px}
   .dbar{position:sticky;margin-bottom:-62px;padding:10px 14px}
   .bar{padding:10px 8px}
   .hero{height:440px;min-height:0}
@@ -232,9 +276,12 @@ input[type=date].inp{min-height:48px}
 <header class="top">
   <div class="title-row">
     <h1><svg class="wordmark" viewBox="0 -2 802 104" role="img" aria-label="memora"><path d="M10.0,100V0M10.0,50A40,40 0 0 1 90.0,50V100M90.0,50A40,40 0 0 1 170.0,50V100M206.0,50H286.0A40,40 0 1 0 277.5,74.6M322.0,100V0M322.0,50A40,40 0 0 1 402.0,50V100M402.0,50A40,40 0 0 1 482.0,50V100M598.0,50A40,40 0 1 0 518.0,50A40,40 0 1 0 598.0,50M634.0,100V0M634.0,50A40,40 0 0 1 674.0,10H686.0M792.0,50A40,40 0 1 0 712.0,50A40,40 0 1 0 792.0,50M792.0,0V100" fill="none" stroke="currentColor" stroke-width="20"/></svg><small>Non dimenticare ciò che conta.</small></h1>
+    <div class="hbtns">
+    <button class="icon-btn" id="scanBtn" aria-label="Scansiona etichetta QR"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><rect x="8" y="8" width="3" height="3"/><rect x="13" y="8" width="3" height="3"/><rect x="8" y="13" width="3" height="3"/><path d="M13 13h3v3"/></svg></button>
     <button class="icon-btn" id="openSettings" aria-label="Impostazioni">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>
     </button>
+    </div>
   </div>
   <label class="search">
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
@@ -254,6 +301,7 @@ input[type=date].inp{min-height:48px}
     <p><b>Installa l'app:</b> tocca <b>Condividi</b> <span aria-hidden="true">⎋</span> in Safari e poi <b>“Aggiungi alla schermata Home”</b>. Così si apre a tutto schermo e i dati restano al sicuro.</p>
     <button id="installX" aria-label="Chiudi">×</button>
   </div>
+  <div class="placebar hidden" id="placebar"></div>
   <div class="grid" id="grid"></div>
   <div class="empty hidden" id="empty"></div>
 </main>
@@ -284,6 +332,7 @@ input[type=date].inp{min-height:48px}
       <div class="label">Dove l'hai messo</div>
       <input class="inp" id="fPlace" list="placesList" placeholder="Es. Camera → armadio → scatola blu" autocomplete="off" enterkeyhint="next">
       <datalist id="placesList"></datalist>
+      <div class="pchips" id="placeChips"></div>
     </div>
     <div class="field">
       <div class="label">Foto del posto <i>facoltative</i></div>
@@ -342,16 +391,34 @@ input[type=date].inp{min-height:48px}
     <div class="group">
       <button class="it acc" id="exportBtn"><span>Esporta backup</span><span>.json</span></button>
       <button class="it acc" id="importBtn"><span>Importa backup</span><span></span></button>
+      <button class="it acc" id="labelsBtn"><span>Etichette QR per contenitori</span><span>›</span></button>
     </div>
     <p class="small">I tuoi oggetti e le foto restano <b>solo su questo iPhone</b>: niente account, niente server. Fai un backup ogni tanto e salvalo su iCloud Drive (File), così non perdi nulla se cambi telefono.</p>
     <p class="small">Per installarla: in Safari tocca <b>Condividi</b> → <b>Aggiungi alla schermata Home</b>.</p>
   </div>
 </section>
 
+<section class="sheet" id="labels" aria-label="Etichette QR">
+  <div class="bar">
+    <button class="link" data-close>
+      <svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2 2 10l8 8"/></svg>
+      Indietro
+    </button>
+    <div class="t">Etichette QR</div>
+    <button class="link strong" id="printLabels">Stampa</button>
+  </div>
+  <div class="body">
+    <p class="small lhint">Attacca l'etichetta a scatole, cassetti o armadi. Poi con il pulsante <b>Scansiona</b> in alto vedi subito cosa c'è dentro. Tocca un'etichetta per includerla o escluderla; dal foglio di stampa puoi anche salvarle in PDF.</p>
+    <div class="ladd"><input class="inp" id="newLabel" placeholder="Nuovo contenitore, es. Soffitta → scatola 3" autocomplete="off" enterkeyhint="done"><button class="btn primary" id="addLabel">Aggiungi</button></div>
+    <div class="lgrid" id="lgrid"></div>
+  </div>
+</section>
+<div class="scanner" id="scanner"><video playsinline muted autoplay></video><div class="sframe"></div><p class="shint">Inquadra l'etichetta QR di un contenitore</p><button class="sclose" aria-label="Chiudi">×</button></div>
 <div class="scrim" id="scrim"></div>
 <div class="viewer" id="viewer"><img alt=""><button aria-label="Chiudi">×</button></div>
 <div class="toast" id="toast"></div>
 <input type="file" id="filePick" accept="image/*" multiple class="hidden">
+<input type="file" id="camPick" accept="image/*" capture="environment" class="hidden">
 <input type="file" id="jsonPick" accept="application/json,.json" class="hidden">
 
 <script>
@@ -410,7 +477,7 @@ function visible(){
 function renderChips(){
   const counts=new Map();items.forEach(it=>{const p=placeOf(it);if(p)counts.set(p,(counts.get(p)||0)+1)});
   const loans=items.filter(i=>i.loanTo).length;
-  if(filter?.type==='place'&&!counts.has(filter.v))filter=null;
+  if(filter?.type==='place'&&!counts.has(filter.v)&&!filter.keep)filter=null;
   if(filter?.type==='loan'&&!loans)filter=null;
   const places=[...counts].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'it'));
   let h=`<button class="chip ${!filter?'on':''}" data-f="">Tutti <b>${items.length}</b></button>`;
@@ -449,13 +516,20 @@ function render(){
   $('#grid').innerHTML=list.length?cols.map(c=>`<div class="col">${c}</div>`).join(''):'';
   const e=$('#empty');
   if(!items.length){e.innerHTML='<div class="art"><svg width="84" height="84" viewBox="80 90 360 330"><polyline points="137,380 137,140 256,292 327,192 350,376 444,276" fill="none" stroke="#fff" stroke-width="50" stroke-miterlimit="4"/><circle cx="444" cy="276" r="25" fill="#fff"/></svg></div><div class="big">Ancora niente qui</div>Tocca <b>Aggiungi</b>, fai una foto all\'oggetto e scrivi dove lo metti.<br>Lo ritroverai in un attimo.';e.classList.remove('hidden')}
+  else if(!list.length&&filter?.type==='place'&&!query){e.innerHTML='<div class="big">Contenitore vuoto</div>Non hai ancora salvato niente qui. Tocca <b>Aggiungi qui</b>.';e.classList.remove('hidden')}
   else if(!list.length){e.innerHTML='<div class="big">Nessun risultato</div>Prova con un\'altra parola: cerco in nome, posto, note e prestiti.';e.classList.remove('hidden')}
   else e.classList.add('hidden');
   if(typeof checkBackup==='function')checkBackup();
+  const pb=$('#placebar');
+  if(filter?.type==='place'){
+    const n=items.filter(i=>placeOf(i)===filter.v).length;
+    pb.innerHTML=`<div class="pt"><small>Contenitore</small><b>${esc(filter.v)}</b> <span class="n">· ${n} ${n===1?'oggetto':'oggetti'}</span></div><div class="pa"><button data-pb="label">${QRI} Etichetta</button><button class="go" data-pb="add">+ Aggiungi qui</button></div>`;
+    pb.classList.remove('hidden');
+  }else pb.classList.add('hidden');
 }
 
 /* ---------- navigation ---------- */
-const SHEETS=['#editor','#settings','#detail'];
+const SHEETS=['#editor','#labels','#settings','#detail'];
 const topSheet=()=>SHEETS.map(x=>$(x)).find(el=>el.classList.contains('open'));
 function syncScrim(){$('#scrim').classList.toggle('on',!!topSheet())}
 function open(id){$(id).scrollTop=0;$(id).classList.add('open');syncScrim()}
@@ -464,6 +538,7 @@ document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>close(b.close
 $('#scrim').onclick=()=>{const t=topSheet();if(t)close(t)};
 addEventListener('keydown',e=>{
   const typing=/INPUT|TEXTAREA/.test(document.activeElement?.tagName);
+  if(e.key==='Escape'&&$('#scanner').classList.contains('open')){e.preventDefault();return closeScanner()}
   if(e.key==='Escape'){
     if($('#viewer').classList.contains('open'))return $('#viewer').classList.remove('open');
     const t=topSheet();if(t){e.preventDefault();close(t)}else if(typing)document.activeElement.blur();return;
@@ -540,7 +615,7 @@ function openEditor(it,focusPlace){
   $('#fLoan').value=draft.loanTo||'';
   $('#fLoanDate').value=draft.loanDate||'';
   $('#err').classList.add('hidden');
-  photoTiles('obj');photoTiles('loc');renderVoice();
+  photoTiles('obj');photoTiles('loc');renderVoice();renderPlaceChips();
   open('#editor');
   if(focusPlace)setTimeout(()=>{const p=$('#fPlace');p.focus();p.select()},320);
 }
@@ -649,7 +724,90 @@ $('#chips').onclick=e=>{
   else filter=null;
   render();
 };
-$('#add').onclick=()=>{current=null;openEditor(null)};
+/* ---------- quick add + place chips ---------- */
+const COARSE=matchMedia('(pointer:coarse)').matches;
+function recentPlaces(){const seen=new Set(),out=[];[...items].sort((a,b)=>b.updated-a.updated).forEach(it=>{const p=placeOf(it);if(p&&!seen.has(p)){seen.add(p);out.push(p)}});return out}
+function renderPlaceChips(){
+  const cur=$('#fPlace').value.trim(),list=recentPlaces().slice(0,10);
+  $('#placeChips').innerHTML=list.map((p,i)=>`<button type="button" data-pc="${i}" class="${p===cur?'on':''}">${esc(p)}</button>`).join('');
+  $('#placeChips')._list=list;
+}
+$('#placeChips').onclick=e=>{const b=e.target.closest('[data-pc]');if(!b)return;$('#fPlace').value=$('#placeChips')._list[+b.dataset.pc];renderPlaceChips()};
+$('#fPlace').addEventListener('input',renderPlaceChips);
+function quickAdd(place){
+  current=null;openEditor(null);
+  if(place){$('#fPlace').value=place;renderPlaceChips()}
+  if(COARSE){$('#camPick').value='';$('#camPick').click()}
+}
+$('#camPick').onchange=e=>addPhotos(e.target.files,'obj');
+$('#add').onclick=()=>quickAdd(filter?.type==='place'?filter.v:'');
+$('#placebar').onclick=e=>{const b=e.target.closest('[data-pb]');if(!b||filter?.type!=='place')return;if(b.dataset.pb==='add')quickAdd(filter.v);else openLabels([filter.v])};
+
+/* ---------- QR labels + scanner ---------- */
+const QRI='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><rect x="8" y="8" width="3" height="3"/><rect x="13" y="8" width="3" height="3"/><rect x="8" y="13" width="3" height="3"/><path d="M13 13h3v3"/></svg>';
+const APP_URL=location.origin+location.pathname.replace(/index\.html$/,'');
+const labelURL=place=>APP_URL+'#p='+encodeURIComponent(place);
+function parseLabel(text){const m=/#p=([^&]+)/.exec(text||'');if(!m)return null;try{return decodeURIComponent(m[1]).trim()||null}catch(e){return null}}
+const scripts={};
+const loadScript=src=>scripts[src]||(scripts[src]=new Promise((res,rej)=>{const t=document.createElement('script');t.src=src;t.onload=res;t.onerror=()=>{delete scripts[src];rej(new Error('load'))};document.head.appendChild(t)}));
+let labelSel=new Set(),labelExtra=[];
+const allPlaces=()=>[...new Set([...recentPlaces(),...labelExtra])];
+function qrSVG(text){const q=qrcode(0,'M');q.addData(text);q.make();return q.createSvgTag({cellSize:4,margin:0,scalable:true})}
+async function openLabels(only){
+  try{await loadScript('vendor/qrcode.js')}catch(e){return toast('Generatore QR non disponibile offline')}
+  labelSel=new Set(only||allPlaces());
+  if(only)only.forEach(p=>{if(!allPlaces().includes(p))labelExtra.push(p)});
+  renderLabels();open('#labels');
+}
+function renderLabels(){
+  const wm=$('header .wordmark').outerHTML,list=allPlaces();
+  $('#lgrid').innerHTML=list.length?list.map((p,i)=>`<button class="lcard ${labelSel.has(p)?'on':'off'}" data-li="${i}"><div class="q">${qrSVG(labelURL(p))}</div><div class="lt">${wm}<b>${esc(p)}</b><span>Scansiona con memora</span></div><div class="ck">✓</div></button>`).join('')
+    :'<p class="small">Nessun contenitore ancora: scrivine uno qui sopra, oppure salva un oggetto indicando dove l\'hai messo.</p>';
+  $('#lgrid')._list=list;
+}
+$('#lgrid').onclick=e=>{const b=e.target.closest('[data-li]');if(!b)return;const p=$('#lgrid')._list[+b.dataset.li];labelSel.has(p)?labelSel.delete(p):labelSel.add(p);renderLabels()};
+function addLabel(){const v=$('#newLabel').value.trim();if(!v)return;if(!allPlaces().includes(v))labelExtra.push(v);labelSel.add(v);$('#newLabel').value='';renderLabels()}
+$('#addLabel').onclick=addLabel;
+$('#newLabel').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addLabel()}});
+$('#printLabels').onclick=()=>{if(!labelSel.size)return toast('Seleziona almeno un\'etichetta');document.activeElement?.blur();window.print()};
+$('#labelsBtn').onclick=()=>openLabels();
+
+let scanStream=null,scanTimer=null,lastBad=0;
+async function openScanner(){
+  if(!navigator.mediaDevices?.getUserMedia)return toast('Fotocamera non disponibile');
+  try{await loadScript('vendor/jsQR.js')}catch(e){return toast('Scanner non disponibile offline')}
+  try{scanStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false})}
+  catch(e){return toast('Consenti l\'uso della fotocamera')}
+  const v=$('#scanner video');v.srcObject=scanStream;$('#scanner').classList.add('open');
+  try{await v.play()}catch(e){}
+  const c=document.createElement('canvas'),ctx=c.getContext('2d',{willReadFrequently:true});
+  scanTimer=setInterval(()=>{
+    if(v.readyState<2||!v.videoWidth)return;
+    const k=Math.min(1,720/Math.max(v.videoWidth,v.videoHeight));
+    c.width=Math.round(v.videoWidth*k);c.height=Math.round(v.videoHeight*k);
+    ctx.drawImage(v,0,0,c.width,c.height);
+    const r=jsQR(ctx.getImageData(0,0,c.width,c.height).data,c.width,c.height,{inversionAttempts:'dontInvert'});
+    if(!r)return;
+    const place=parseLabel(r.data);
+    if(place){closeScanner();navigator.vibrate?.(30);showPlace(place)}
+    else if(Date.now()-lastBad>2500){lastBad=Date.now();toast('Questo QR non è un\'etichetta memora')}
+  },180);
+}
+function closeScanner(){
+  clearInterval(scanTimer);scanTimer=null;
+  scanStream?.getTracks().forEach(t=>t.stop());scanStream=null;
+  $('#scanner video').srcObject=null;$('#scanner').classList.remove('open');
+}
+function showPlace(place){
+  SHEETS.forEach(x=>{if($(x).classList.contains('open'))close($(x))});
+  query='';$('#q').value='';$('#clearQ').classList.add('hidden');
+  filter={type:'place',v:place,keep:true};render();
+  window.scrollTo({top:0,behavior:'smooth'});
+  toast('📦 '+place);
+}
+$('#scanBtn').onclick=openScanner;
+addEventListener('hashchange',()=>{const hp=parseLabel(location.hash);if(hp){history.replaceState(null,'',location.pathname);showPlace(hp)}});
+$('#scanner .sclose').onclick=closeScanner;
 
 /* ---------- settings / backup ---------- */
 async function openSettings(){
@@ -740,6 +898,7 @@ $('#jsonPick').onchange=async e=>{
   if(isMacSafari)$('#install p').innerHTML='<b>Installa sul Mac:</b> nella barra dei menu di Safari scegli <b>File → Aggiungi al Dock</b>. memora si aprirà nella sua finestra, con l\'icona nel Dock.';
   if(!standalone&&(isIOS||isMacSafari)&&!localStorage.getItem('dove-install-x'))$('#install').classList.remove('hidden');
   $('#installX').onclick=()=>{localStorage.setItem('dove-install-x','1');$('#install').classList.add('hidden')};
+  const hp=parseLabel(location.hash);if(hp){history.replaceState(null,'',location.pathname);showPlace(hp)}
   if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();
 </script>
