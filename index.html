@@ -190,6 +190,33 @@ input[type=date].inp{min-height:48px}
 .toast{position:fixed;left:50%;bottom:calc(var(--sb) + 96px);transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:22px;font-size:15px;font-weight:600;opacity:0;transition:.25s;z-index:50;pointer-events:none;white-space:nowrap}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 @media (prefers-reduced-motion:reduce){.sheet,.toast,.viewer{transition:none}}
+.scrim{position:fixed;inset:0;z-index:19;background:rgba(0,0,0,.38);opacity:0;pointer-events:none;transition:opacity .25s}
+.ptile.drop{outline:2.5px solid var(--accent);outline-offset:2px}
+.photos.dragover .ptile.add{background:var(--accent);color:var(--accent-ink)}
+.kbd{display:none}
+@media (hover:hover){.card:hover{transform:translateY(-3px);box-shadow:0 4px 10px rgba(0,0,0,.08),0 18px 40px rgba(0,0,0,.16)}.card{transition:transform .2s,box-shadow .2s}}
+/* ---------- Mac / desktop ---------- */
+@media (min-width:820px){
+  header.top{padding:28px max(32px,calc((100vw - 1240px)/2)) 12px}
+  .title-row{max-width:none}
+  .wordmark{height:36px}
+  .search{max-width:560px}
+  main{padding:14px max(32px,calc((100vw - 1240px)/2)) 140px}
+  .grid,.col{gap:16px}
+  .fab{left:auto;right:max(32px,calc((100vw - 1240px)/2));transform:none}
+  .fab:active{transform:scale(.96)}
+  .kbd{display:inline-block;font-size:12px;font-weight:600;opacity:.6;margin-left:4px;padding:2px 6px;border:1px solid rgba(255,255,255,.4);border-radius:6px}
+  .scrim.on{opacity:1;pointer-events:auto}
+  .sheet{left:auto;width:500px;border-left:1px solid var(--line);box-shadow:-20px 0 60px rgba(0,0,0,.18)}
+  .sheet.open{transform:translateX(0)}
+  #editor{width:540px}
+  .dbar{position:sticky;margin-bottom:-62px;padding:10px 14px}
+  .bar{padding:10px 8px}
+  .hero{height:440px;min-height:0}
+  .dcontent{padding-bottom:40px}
+  .install{max-width:560px}
+}
+
 </style>
 </head>
 <body>
@@ -220,7 +247,7 @@ input[type=date].inp{min-height:48px}
 
 <button class="fab" id="add">
   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-  Aggiungi
+  Aggiungi<span class="kbd">⌘N</span>
 </button>
 
 <!-- editor -->
@@ -307,6 +334,7 @@ input[type=date].inp{min-height:48px}
   </div>
 </section>
 
+<div class="scrim" id="scrim"></div>
 <div class="viewer" id="viewer"><img alt=""><button aria-label="Chiudi">×</button></div>
 <div class="toast" id="toast"></div>
 <input type="file" id="filePick" accept="image/*" multiple class="hidden">
@@ -396,11 +424,15 @@ function cardHTML(it,i){
     </div></button>`;
 }
 
+function colCount(){const w=document.documentElement.clientWidth;return w>=1180?5:w>=980?4:w>=700?3:2}
+let lastCols=0;addEventListener('resize',()=>{const n=colCount();if(n!==lastCols){lastCols=n;render()}});
 function render(){
+  lastCols=colCount();
   renderChips();
   const list=visible();
-  const cols=['',''];list.forEach((it,i)=>cols[i%2]+=cardHTML(it,i));
-  $('#grid').innerHTML=list.length?`<div class="col">${cols[0]}</div><div class="col">${cols[1]}</div>`:'';
+  const n=colCount(),cols=Array(n).fill('');list.forEach((it,i)=>cols[i%n]+=cardHTML(it,i));
+  $('#grid').style.gridTemplateColumns=`repeat(${n},1fr)`;
+  $('#grid').innerHTML=list.length?cols.map(c=>`<div class="col">${c}</div>`).join(''):'';
   const e=$('#empty');
   if(!items.length){e.innerHTML='<div class="art"><svg width="84" height="84" viewBox="80 90 360 330"><polyline points="137,380 137,140 256,292 327,192 350,376 444,276" fill="none" stroke="#fff" stroke-width="50" stroke-miterlimit="4"/><circle cx="444" cy="276" r="25" fill="#fff"/></svg></div><div class="big">Ancora niente qui</div>Tocca <b>Aggiungi</b>, fai una foto all\'oggetto e scrivi dove lo metti.<br>Lo ritroverai in un attimo.';e.classList.remove('hidden')}
   else if(!list.length){e.innerHTML='<div class="big">Nessun risultato</div>Prova con un\'altra parola: cerco in nome, posto, note e prestiti.';e.classList.remove('hidden')}
@@ -408,9 +440,25 @@ function render(){
 }
 
 /* ---------- navigation ---------- */
-function open(id){$(id).scrollTop=0;$(id).classList.add('open')}
-function close(el){if(el.id==='editor')stopRec(true);player.pause();el.classList.remove('open');document.activeElement?.blur()}
+const SHEETS=['#editor','#settings','#detail'];
+const topSheet=()=>SHEETS.map(x=>$(x)).find(el=>el.classList.contains('open'));
+function syncScrim(){$('#scrim').classList.toggle('on',!!topSheet())}
+function open(id){$(id).scrollTop=0;$(id).classList.add('open');syncScrim()}
+function close(el){if(el.id==='editor')stopRec(true);player.pause();el.classList.remove('open');document.activeElement?.blur();syncScrim()}
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>close(b.closest('.sheet')));
+$('#scrim').onclick=()=>{const t=topSheet();if(t)close(t)};
+addEventListener('keydown',e=>{
+  const typing=/INPUT|TEXTAREA/.test(document.activeElement?.tagName);
+  if(e.key==='Escape'){
+    if($('#viewer').classList.contains('open'))return $('#viewer').classList.remove('open');
+    const t=topSheet();if(t){e.preventDefault();close(t)}else if(typing)document.activeElement.blur();return;
+  }
+  const mod=e.metaKey||e.ctrlKey;
+  if(mod&&e.key.toLowerCase()==='n'){e.preventDefault();if(!$('#editor').classList.contains('open'))$('#add').click();return}
+  if(mod&&e.key.toLowerCase()==='f'&&!topSheet()){e.preventDefault();$('#q').focus();return}
+  if(mod&&e.key==='Enter'&&$('#editor').classList.contains('open')){e.preventDefault();$('#save').click();return}
+  if(e.key==='/'&&!typing&&!topSheet()){e.preventDefault();$('#q').focus()}
+});
 
 /* ---------- voice notes ---------- */
 const MIC='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
@@ -490,12 +538,30 @@ $('#editor').addEventListener('click',e=>{
   const a=e.target.closest('[data-add]');
   if(a&&!draft.busy){pickTarget=a.dataset.add;$('#filePick').value='';$('#filePick').click()}
 });
-$('#filePick').onchange=async e=>{
-  const files=[...e.target.files];if(!files.length||!draft)return;
-  const kind=pickTarget;draft.busy=kind;photoTiles(kind);
+async function addPhotos(files,kind){
+  files=[...files].filter(f=>f.type.startsWith('image/')||/\.(heic|heif|jpe?g|png|webp|gif)$/i.test(f.name||''));
+  if(!files.length||!draft||draft.busy)return;
+  draft.busy=kind;photoTiles(kind);
   for(const f of files){try{draft[kind].push(await makePhoto(f))}catch(err){toast('Foto non leggibile')}}
   draft.busy=null;photoTiles(kind);
-};
+}
+$('#filePick').onchange=e=>addPhotos(e.target.files,pickTarget);
+[['#objPhotos','obj'],['#locPhotos','loc']].forEach(([sel,kind])=>{
+  const box=$(sel);
+  box.addEventListener('dragover',e=>{e.preventDefault();box.classList.add('dragover')});
+  box.addEventListener('dragleave',e=>{if(!box.contains(e.relatedTarget))box.classList.remove('dragover')});
+  box.addEventListener('drop',e=>{e.preventDefault();box.classList.remove('dragover');addPhotos(e.dataTransfer.files,kind)});
+});
+$('#editor').addEventListener('dragover',e=>e.preventDefault());
+$('#editor').addEventListener('drop',e=>{if(!e.target.closest('.photos')){e.preventDefault();addPhotos(e.dataTransfer.files,'obj')}});
+addEventListener('paste',e=>{
+  if(!$('#editor').classList.contains('open'))return;
+  const files=[...(e.clipboardData?.files||[])].filter(f=>f.type.startsWith('image/'));
+  if(!files.length)return;
+  e.preventDefault();
+  const kind=document.activeElement===$('#fPlace')?'loc':'obj';
+  addPhotos(files,kind);toast(kind==='loc'?'Foto aggiunta al posto':'Foto aggiunta');
+});
 $('#fLoan').addEventListener('input',e=>{if(e.target.value.trim()&&!$('#fLoanDate').value)$('#fLoanDate').value=today()});
 $('#save').onclick=async()=>{
   if(!draft||draft.busy)return;
@@ -615,7 +681,10 @@ $('#jsonPick').onchange=async e=>{
   render();
   if(navigator.storage?.persist)navigator.storage.persist().catch(()=>{});
   const standalone=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
-  if(!standalone&&/iphone|ipad|ipod/i.test(navigator.userAgent)&&!localStorage.getItem('dove-install-x'))$('#install').classList.remove('hidden');
+  const ua=navigator.userAgent,isIOS=/iphone|ipad|ipod/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
+  const isMacSafari=!isIOS&&/Macintosh/.test(ua)&&/Safari/.test(ua)&&!/Chrome|Chromium|Edg|Firefox/.test(ua);
+  if(isMacSafari)$('#install p').innerHTML='<b>Installa sul Mac:</b> nella barra dei menu di Safari scegli <b>File → Aggiungi al Dock</b>. memora si aprirà nella sua finestra, con l\'icona nel Dock.';
+  if(!standalone&&(isIOS||isMacSafari)&&!localStorage.getItem('dove-install-x'))$('#install').classList.remove('hidden');
   $('#installX').onclick=()=>{localStorage.setItem('dove-install-x','1');$('#install').classList.add('hidden')};
   if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();
