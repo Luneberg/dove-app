@@ -154,6 +154,17 @@ input[type=date].inp{min-height:48px}
 .loancard .s{font-size:13px;color:var(--muted)}
 .pill{height:36px;padding:0 14px;border-radius:18px;background:var(--warn);color:#fff;font-weight:700;font-size:14px}
 .notes{margin-top:12px;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px 16px;white-space:pre-wrap;font-size:16px}
+.recbtn{width:100%;height:54px;border-radius:14px;border:1.5px dashed var(--accent);background:var(--accent-soft);color:var(--accent);font-weight:650;font-size:16px;display:flex;align-items:center;justify-content:center;gap:8px}
+.recbtn.on{background:#E5484D;border:1.5px solid #E5484D;color:#fff;animation:pulse 1.4s ease-in-out infinite;font-variant-numeric:tabular-nums}
+.recbtn.on .dot{width:10px;height:10px;border-radius:50%;background:#fff}
+@keyframes pulse{50%{box-shadow:0 0 0 9px rgba(229,72,77,.18)}}
+.vrow{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:8px 8px 8px 8px;margin-bottom:8px}
+.notes .vrow{background:var(--bg);border:0;margin:8px 0 0}
+.play{width:40px;height:40px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;flex:none}
+.vbar{flex:1;height:4px;border-radius:2px;background:var(--line);overflow:hidden}
+.vbar i{display:block;height:100%;width:0;background:var(--accent)}
+.vdur{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums;min-width:34px;text-align:right}
+.x2{width:32px;height:32px;border-radius:50%;color:var(--muted);font-size:22px;flex:none}
 .notes .k{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:4px}
 .meta{font-size:13px;color:var(--muted);margin:14px 4px 0}
 .actions{display:grid;gap:10px;margin-top:22px}
@@ -185,7 +196,7 @@ input[type=date].inp{min-height:48px}
 
 <header class="top">
   <div class="title-row">
-    <h1><svg class="wordmark" viewBox="0 -2 802 104" role="img" aria-label="memora"><path d="M10.0,100V0M10.0,50A40,40 0 0 1 90.0,50V100M90.0,50A40,40 0 0 1 170.0,50V100M206.0,50H286.0A40,40 0 1 0 277.5,74.6M322.0,100V0M322.0,50A40,40 0 0 1 402.0,50V100M402.0,50A40,40 0 0 1 482.0,50V100M598.0,50A40,40 0 1 0 518.0,50A40,40 0 1 0 598.0,50M634.0,100V0M634.0,50A40,40 0 0 1 674.0,10H686.0M792.0,50A40,40 0 1 0 712.0,50A40,40 0 1 0 792.0,50M792.0,0V100" fill="none" stroke="currentColor" stroke-width="20"/></svg><small>Never forget what matters.</small></h1>
+    <h1><svg class="wordmark" viewBox="0 -2 802 104" role="img" aria-label="memora"><path d="M10.0,100V0M10.0,50A40,40 0 0 1 90.0,50V100M90.0,50A40,40 0 0 1 170.0,50V100M206.0,50H286.0A40,40 0 1 0 277.5,74.6M322.0,100V0M322.0,50A40,40 0 0 1 402.0,50V100M402.0,50A40,40 0 0 1 482.0,50V100M598.0,50A40,40 0 1 0 518.0,50A40,40 0 1 0 598.0,50M634.0,100V0M634.0,50A40,40 0 0 1 674.0,10H686.0M792.0,50A40,40 0 1 0 712.0,50A40,40 0 1 0 792.0,50M792.0,0V100" fill="none" stroke="currentColor" stroke-width="20"/></svg><small>Non dimenticare ciò che conta.</small></h1>
     <button class="icon-btn" id="openSettings" aria-label="Impostazioni">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>
     </button>
@@ -253,6 +264,10 @@ input[type=date].inp{min-height:48px}
     <div class="field">
       <div class="label">Note <i>facoltative</i></div>
       <textarea class="inp" id="fNotes" placeholder="Tutto quello che ti aiuta a ricordare: colore, dentro cosa è, perché l'hai messo lì…"></textarea>
+    </div>
+    <div class="field">
+      <div class="label">Note vocali <i>facoltative</i></div>
+      <div id="voiceBox"></div>
     </div>
   </div>
 </section>
@@ -394,8 +409,55 @@ function render(){
 
 /* ---------- navigation ---------- */
 function open(id){$(id).scrollTop=0;$(id).classList.add('open')}
-function close(el){el.classList.remove('open');document.activeElement?.blur()}
+function close(el){if(el.id==='editor')stopRec(true);player.pause();el.classList.remove('open');document.activeElement?.blur()}
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>close(b.closest('.sheet')));
+
+/* ---------- voice notes ---------- */
+const MIC='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+const PLAY='<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l10.5-6.5z"/></svg>';
+const PAUSE='<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>';
+const fmtDur=(s,floor)=>{s=floor?Math.floor(s):Math.max(1,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const player=new Audio();let playingKey=null;
+const clipOf=key=>(key[0]==='d'?draft?.voice:current?.voice)?.[+key.slice(1)];
+function vrow(v,key,del){return `<div class="vrow"><button class="play" data-play="${key}" aria-label="Ascolta">${PLAY}</button><div class="vbar" data-bar="${key}"><i></i></div><span class="vdur">${fmtDur(v.dur)}</span>${del!==undefined?`<button class="x2" data-vx="${del}" aria-label="Elimina">×</button>`:''}</div>`}
+function syncPlay(){
+  document.querySelectorAll('[data-play]').forEach(b=>{const on=b.dataset.play===playingKey&&!player.paused;b.innerHTML=on?PAUSE:PLAY});
+  document.querySelectorAll('[data-bar]').forEach(b=>{if(b.dataset.bar!==playingKey)b.firstChild.style.width='0'});
+}
+function togglePlay(key){
+  if(playingKey===key&&!player.paused){player.pause();return}
+  const v=clipOf(key);if(!v)return;
+  if(playingKey!==key){player.src=urlOf(v.blob);playingKey=key}
+  player.play().catch(()=>toast('Impossibile riprodurre'));
+}
+player.onplay=player.onpause=syncPlay;
+player.onended=()=>{playingKey=null;syncPlay()};
+player.ontimeupdate=()=>{const v=playingKey&&clipOf(playingKey);const b=document.querySelector(`[data-bar="${playingKey}"] i`);if(v&&b)b.style.width=Math.min(100,player.currentTime/v.dur*100)+'%'};
+let recording=null;
+async function startRec(){
+  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)return toast('Registrazione non supportata');
+  player.pause();
+  let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){return toast('Consenti l\'uso del microfono')}
+  const type=['audio/mp4','audio/webm;codecs=opus','audio/webm'].find(t=>MediaRecorder.isTypeSupported?.(t));
+  const mr=new MediaRecorder(stream,type?{mimeType:type}:undefined);
+  const chunks=[],r={mr,t0:Date.now(),discard:false};
+  mr.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+  r.done=new Promise(res=>{mr.onstop=()=>{
+    stream.getTracks().forEach(t=>t.stop());clearInterval(r.timer);
+    const dur=(Date.now()-r.t0)/1000;
+    if(!r.discard&&chunks.length&&draft&&dur>=.5)draft.voice.push({blob:new Blob(chunks,{type:mr.mimeType||type||'audio/mp4'}),dur,at:Date.now()});
+    recording=null;renderVoice();res();
+  }});
+  r.timer=setInterval(()=>{const t=(Date.now()-r.t0)/1000;const el=$('#recTime');if(el)el.textContent=fmtDur(t,true);if(t>=180)stopRec()},250);
+  recording=r;mr.start(1000);renderVoice();
+}
+function stopRec(discard){if(!recording)return Promise.resolve();recording.discard=!!discard;const d=recording.done;if(recording.mr.state!=='inactive')recording.mr.stop();return d}
+function renderVoice(){
+  if(!draft)return;
+  $('#voiceBox').innerHTML=draft.voice.map((v,i)=>vrow(v,'d'+i,i)).join('')+
+    (recording?`<button class="recbtn on" data-rec><span class="dot"></span><span id="recTime">0:00</span> · Tocca per fermare</button>`
+      :`<button class="recbtn" data-rec>${MIC} ${draft.voice.length?'Registra un\'altra nota':'Registra una nota vocale'}</button>`);
+}
 
 /* ---------- editor ---------- */
 function photoTiles(kind){
@@ -406,7 +468,7 @@ function photoTiles(kind){
     `<button class="ptile add" data-add="${kind}"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>${arr.length?'Altra':'Foto'}</button>`;
 }
 function openEditor(it,focusPlace){
-  draft=it?{...it,obj:[...it.obj],loc:[...it.loc]}:{obj:[],loc:[]};
+  draft=it?{...it,obj:[...it.obj],loc:[...it.loc],voice:[...(it.voice||[])]}:{obj:[],loc:[],voice:[]};
   $('#edTitle').textContent=it?'Modifica':'Nuovo oggetto';
   $('#fName').value=draft.name||'';
   $('#fPlace').value=draft.place||'';
@@ -415,11 +477,14 @@ function openEditor(it,focusPlace){
   $('#fLoan').value=draft.loanTo||'';
   $('#fLoanDate').value=draft.loanDate||'';
   $('#err').classList.add('hidden');
-  photoTiles('obj');photoTiles('loc');
+  photoTiles('obj');photoTiles('loc');renderVoice();
   open('#editor');
   if(focusPlace)setTimeout(()=>{const p=$('#fPlace');p.focus();p.select()},320);
 }
 $('#editor').addEventListener('click',e=>{
+  const pl=e.target.closest('[data-play]');if(pl)return togglePlay(pl.dataset.play);
+  if(e.target.closest('[data-rec]'))return recording?stopRec():startRec();
+  const vx=e.target.closest('[data-vx]');if(vx){player.pause();playingKey=null;draft.voice.splice(+vx.dataset.vx,1);renderVoice();return}
   const x=e.target.closest('.x');
   if(x){draft[x.dataset.k].splice(+x.dataset.i,1);photoTiles(x.dataset.k);return}
   const a=e.target.closest('[data-add]');
@@ -434,13 +499,14 @@ $('#filePick').onchange=async e=>{
 $('#fLoan').addEventListener('input',e=>{if(e.target.value.trim()&&!$('#fLoanDate').value)$('#fLoanDate').value=today()});
 $('#save').onclick=async()=>{
   if(!draft||draft.busy)return;
+  await stopRec();
   const name=$('#fName').value.trim();
   if(!name&&!draft.obj.length){$('#err').classList.remove('hidden');$('#fName').focus();return}
   const loanTo=$('#fLoan').value.trim();
   const now=Date.now();
   const rec={id:draft.id||uid(),name,place:$('#fPlace').value.trim(),notes:$('#fNotes').value.trim(),
     date:$('#fDate').value||today(),loanTo,loanDate:loanTo?($('#fLoanDate').value||today()):'',
-    obj:draft.obj,loc:draft.loc,created:draft.created||now,updated:now};
+    obj:draft.obj,loc:draft.loc,voice:draft.voice,created:draft.created||now,updated:now};
   $('#save').disabled=true;
   try{
     await putItem(rec);
@@ -466,6 +532,7 @@ function renderDetail(){
   h+=`<div class="where"><div class="k">${PIN} Dove si trova</div><div class="v">${it.place?esc(it.place):'<span style="color:var(--muted)">Posto non indicato</span>'}</div>${it.loc.length&&it.obj.length?gallery(it.loc):''}</div>`;
   if(it.loanTo)h+=`<div class="loancard"><div class="who"><div class="k">Prestato a</div><div class="v">${esc(it.loanTo)}</div><div class="s">${it.loanDate?'dal '+fmtDate(it.loanDate)+' · '+ago(it.loanDate):''}</div></div><button class="pill" id="returned">Restituito</button></div>`;
   if(it.notes)h+=`<div class="notes"><div class="k">Note</div>${esc(it.notes)}</div>`;
+  if(it.voice?.length)h+=`<div class="notes"><div class="k">Note vocali</div>${it.voice.map((v,i)=>vrow(v,'c'+i)).join('')}</div>`;
   h+=`<div class="meta">Riposto il ${fmtDate(it.date)} (${ago(it.date)})</div>`;
   h+=`<div class="actions"><button class="btn primary" id="moved">${PIN.replace('13','18').replace('13','18')} L'ho spostato</button><button class="btn danger" id="remove">Elimina</button></div></div>`;
   $('#detailBody').innerHTML=h;
@@ -476,6 +543,7 @@ function openDetail(id){current=items.find(x=>x.id===id);if(!current)return;rend
 $('#grid').onclick=e=>{const c=e.target.closest('.card');if(c)openDetail(c.dataset.id)};
 $('#edit').onclick=()=>openEditor(current);
 $('#detailBody').addEventListener('click',async e=>{
+  const pl=e.target.closest('[data-play]');if(pl)return togglePlay(pl.dataset.play);
   const v=e.target.closest('[data-view]');
   if(v){const img=v.querySelector('img');$('#viewer img').src=img.dataset.full;$('#viewer').classList.add('open');return}
   if(e.target.closest('#moved'))return openEditor(current,true);
@@ -505,7 +573,7 @@ $('#add').onclick=()=>{current=null;openEditor(null)};
 /* ---------- settings / backup ---------- */
 async function openSettings(){
   $('#sCount').textContent=items.length;
-  let bytes=0;items.forEach(it=>[...it.obj,...it.loc].forEach(p=>bytes+=p.full.size+p.thumb.size));
+  let bytes=0;items.forEach(it=>{[...it.obj,...it.loc].forEach(p=>bytes+=p.full.size+p.thumb.size);(it.voice||[]).forEach(v=>bytes+=v.blob.size)});
   $('#sSize').textContent=bytes>1e6?(bytes/1e6).toFixed(1)+' MB':Math.round(bytes/1e3)+' KB';
   open('#settings');
 }
@@ -515,7 +583,7 @@ $('#exportBtn').onclick=async()=>{
   if(!items.length)return toast('Niente da esportare');
   toast('Preparo il backup…');
   const out=[];
-  for(const it of items)out.push({...it,obj:await Promise.all(it.obj.map(p=>toDataURL(p.full))),loc:await Promise.all(it.loc.map(p=>toDataURL(p.full)))});
+  for(const it of items)out.push({...it,obj:await Promise.all(it.obj.map(p=>toDataURL(p.full))),loc:await Promise.all(it.loc.map(p=>toDataURL(p.full))),voice:await Promise.all((it.voice||[]).map(async v=>({d:await toDataURL(v.blob),dur:v.dur,at:v.at})))});
   const name=`memora-backup-${today()}.json`;
   const file=new File([JSON.stringify({app:'dove',v:1,exported:new Date().toISOString(),items:out})],name,{type:'application/json'});
   if(navigator.canShare&&navigator.canShare({files:[file]})){
@@ -533,7 +601,7 @@ $('#jsonPick').onchange=async e=>{
     toast('Importo…');
     const conv=async arr=>{const r=[];for(const d of arr||[])r.push(await makePhoto(await (await fetch(d)).blob(),true));return r};
     for(const d of data.items){
-      const rec={...d,obj:await conv(d.obj),loc:await conv(d.loc)};
+      const rec={...d,obj:await conv(d.obj),loc:await conv(d.loc),voice:await Promise.all((d.voice||[]).map(async v=>({blob:await (await fetch(v.d)).blob(),dur:v.dur,at:v.at})))};
       await putItem(rec);
     }
     items=await getAll();render();openSettings();toast('Backup importato');
