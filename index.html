@@ -3,28 +3,28 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Dov'è</title>
+<title>memora</title>
 <meta name="description" content="Ricorda dove metti le cose, con foto.">
-<meta name="theme-color" content="#F6F4EF" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#121412" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F5F5F3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0B0B0C" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Dov'è">
+<meta name="apple-mobile-web-app-title" content="memora">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <style>
 :root{
-  --bg:#F6F4EF; --surface:#FFFFFF; --ink:#1E1F1C; --muted:#75746D; --line:#E4E1D9;
-  --accent:#2E6B57; --accent-ink:#FFFFFF; --accent-soft:#E2EDE8; --warn:#A8641B; --warn-soft:#F7EAD9;
+  --bg:#F5F5F3; --surface:#FFFFFF; --ink:#111112; --muted:#76767A; --line:#E4E4E1;
+  --accent:#111112; --accent-ink:#FFFFFF; --accent-soft:#E9E9E6; --warn:#A8641B; --warn-soft:#F7EAD9;
   --danger:#B3402F; --shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.06);
   --r:16px;
   --st:env(safe-area-inset-top); --sb:env(safe-area-inset-bottom);
 }
 @media (prefers-color-scheme:dark){:root{
-  --bg:#121412; --surface:#1C1F1D; --ink:#EDEDE8; --muted:#9A9C95; --line:#2C302D;
-  --accent:#6FBF9F; --accent-ink:#0E1A15; --accent-soft:#1F3029; --warn:#E4A55C; --warn-soft:#33271A;
+  --bg:#0B0B0C; --surface:#18181A; --ink:#F4F4F2; --muted:#8E8E93; --line:#2A2A2D;
+  --accent:#F4F4F2; --accent-ink:#0B0B0C; --accent-soft:#222225; --warn:#E4A55C; --warn-soft:#33271A;
   --danger:#E57A69; --shadow:none;
 }}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -39,7 +39,8 @@ svg{display:block}
 header.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 78%,transparent);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);padding:calc(var(--st) + 14px) 18px 10px}
 .title-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
 h1{font-size:32px;line-height:1.1;letter-spacing:-.02em;margin:0;font-weight:800}
-h1 small{display:block;font-size:13px;font-weight:500;color:var(--muted);letter-spacing:0;margin-top:3px}
+h1 small{display:block;font-size:13px;font-weight:500;color:var(--muted);letter-spacing:.03em;margin-top:9px}
+.wordmark{display:block;height:30px;width:auto;color:var(--ink)}
 .icon-btn{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--muted)}
 .icon-btn:active{background:var(--line)}
 .search{margin-top:14px;display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:0 12px;height:44px}
@@ -77,10 +78,10 @@ main{padding:8px 14px calc(var(--sb) + 120px)}
 .badge::before{content:"";width:7px;height:7px;border-radius:50%;background:#FFB45C;flex:none;box-shadow:0 0 0 2px rgba(255,180,92,.35)}
 
 .empty{text-align:center;color:var(--muted);padding:60px 24px 0}
-.empty .art{width:120px;height:120px;margin:0 auto 18px;border-radius:36px;display:grid;place-items:center;background:linear-gradient(145deg,#7FC8A9,#2E6B57);box-shadow:0 16px 40px rgba(46,107,87,.35);color:#fff;transform:rotate(-6deg)}
+.empty .art{width:120px;height:120px;margin:0 auto 18px;border-radius:36px;display:grid;place-items:center;background:radial-gradient(circle at 30% 20%,#2B2B2D,#0A0A0B 80%);box-shadow:0 16px 40px rgba(0,0,0,.35);color:#fff;transform:rotate(-6deg)}
 .empty .big{font-size:22px;font-weight:800;color:var(--ink);margin-bottom:6px;letter-spacing:-.01em}
 
-.fab{position:fixed;left:50%;bottom:calc(var(--sb) + 22px);transform:translateX(-50%);height:60px;padding:0 28px 0 22px;border-radius:30px;background:rgba(46,107,87,.86);-webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%);border:1px solid rgba(255,255,255,.28);color:#fff;display:flex;align-items:center;gap:8px;font-weight:700;font-size:17px;box-shadow:0 10px 30px rgba(46,107,87,.40),inset 0 1px 0 rgba(255,255,255,.25);z-index:6;transition:transform .15s}
+.fab{position:fixed;left:50%;bottom:calc(var(--sb) + 22px);transform:translateX(-50%);height:60px;padding:0 28px 0 22px;border-radius:30px;background:rgba(17,17,18,.84);-webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%);border:1px solid rgba(255,255,255,.28);color:#fff;display:flex;align-items:center;gap:8px;font-weight:700;font-size:17px;box-shadow:0 10px 30px rgba(0,0,0,.30),inset 0 1px 0 rgba(255,255,255,.25);z-index:6;transition:transform .15s}
 .fab:active{transform:translateX(-50%) scale(.95)}
 
 .install{margin:4px 0 14px;background:var(--accent-soft);border-radius:14px;padding:12px 14px;font-size:14px;display:flex;gap:10px;align-items:flex-start}
@@ -184,7 +185,7 @@ input[type=date].inp{min-height:48px}
 
 <header class="top">
   <div class="title-row">
-    <h1>Dov'è<small id="count">Ricorda dove metti le cose</small></h1>
+    <h1><svg class="wordmark" viewBox="0 -2 802 104" role="img" aria-label="memora"><path d="M10.0,100V0M10.0,50A40,40 0 0 1 90.0,50V100M90.0,50A40,40 0 0 1 170.0,50V100M206.0,50H286.0A40,40 0 1 0 277.5,74.6M322.0,100V0M322.0,50A40,40 0 0 1 402.0,50V100M402.0,50A40,40 0 0 1 482.0,50V100M598.0,50A40,40 0 1 0 518.0,50A40,40 0 1 0 598.0,50M634.0,100V0M634.0,50A40,40 0 0 1 674.0,10H686.0M792.0,50A40,40 0 1 0 712.0,50A40,40 0 1 0 792.0,50M792.0,0V100" fill="none" stroke="currentColor" stroke-width="20"/></svg><small>Never forget what matters.</small></h1>
     <button class="icon-btn" id="openSettings" aria-label="Impostazioni">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>
     </button>
@@ -385,9 +386,8 @@ function render(){
   const list=visible();
   const cols=['',''];list.forEach((it,i)=>cols[i%2]+=cardHTML(it,i));
   $('#grid').innerHTML=list.length?`<div class="col">${cols[0]}</div><div class="col">${cols[1]}</div>`:'';
-  $('#count').textContent=items.length?`${items.length} ${items.length===1?'oggetto':'oggetti'} salvati`:'Ricorda dove metti le cose';
   const e=$('#empty');
-  if(!items.length){e.innerHTML='<div class="art"><svg width="56" height="56" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z"/></svg></div><div class="big">Ancora niente qui</div>Tocca <b>Aggiungi</b>, fai una foto all\'oggetto e scrivi dove lo metti.<br>Lo ritroverai in un attimo.';e.classList.remove('hidden')}
+  if(!items.length){e.innerHTML='<div class="art"><svg width="84" height="84" viewBox="80 90 360 330"><polyline points="137,380 137,140 256,292 327,192 350,376 444,276" fill="none" stroke="#fff" stroke-width="50" stroke-miterlimit="4"/><circle cx="444" cy="276" r="25" fill="#fff"/></svg></div><div class="big">Ancora niente qui</div>Tocca <b>Aggiungi</b>, fai una foto all\'oggetto e scrivi dove lo metti.<br>Lo ritroverai in un attimo.';e.classList.remove('hidden')}
   else if(!list.length){e.innerHTML='<div class="big">Nessun risultato</div>Prova con un\'altra parola: cerco in nome, posto, note e prestiti.';e.classList.remove('hidden')}
   else e.classList.add('hidden');
 }
@@ -516,7 +516,7 @@ $('#exportBtn').onclick=async()=>{
   toast('Preparo il backup…');
   const out=[];
   for(const it of items)out.push({...it,obj:await Promise.all(it.obj.map(p=>toDataURL(p.full))),loc:await Promise.all(it.loc.map(p=>toDataURL(p.full)))});
-  const name=`dove-backup-${today()}.json`;
+  const name=`memora-backup-${today()}.json`;
   const file=new File([JSON.stringify({app:'dove',v:1,exported:new Date().toISOString(),items:out})],name,{type:'application/json'});
   if(navigator.canShare&&navigator.canShare({files:[file]})){
     try{await navigator.share({files:[file]});return}catch(e){if(e.name==='AbortError')return}

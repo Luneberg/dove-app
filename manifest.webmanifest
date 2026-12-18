@@ -1,13 +1,13 @@
 {
-  "name": "Dov'è",
-  "short_name": "Dov'è",
+  "name": "memora",
+  "short_name": "memora",
   "description": "Ricorda dove metti le cose, con foto.",
   "lang": "it",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#F6F4EF",
-  "theme_color": "#2E8C6E",
+  "background_color": "#0B0B0C",
+  "theme_color": "#0B0B0C",
   "icons": [
     {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
     {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
